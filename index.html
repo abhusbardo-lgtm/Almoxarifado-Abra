@@ -2949,6 +2949,17 @@ function calcReab(dias){
     consumo[c]+=num(t.qc);
   });
 
+  // Total geral (todo o período, lojas + interno) — para exibição na coluna
+  const totalGeral={};
+  _todasTransf.forEach(t=>{
+    if(!t.pc) return;
+    totalGeral[t.pc]=(totalGeral[t.pc]||0)+num(t.qc);
+  });
+  _todasInterno.forEach(t=>{
+    if(!t.pc) return;
+    totalGeral[t.pc]=(totalGeral[t.pc]||0)+num(t.qc);
+  });
+
   const est = estoqueAtual();
 
   // Inclui produtos com consumo OU zerados OU com estoque mínimo definido
@@ -3005,6 +3016,7 @@ function calcReab(dias){
     }
 
     res.push({cod,nome:prod.nome,crit,disp,minimo,sug,media,cob,tot,lead,
+              totGeral:totalGeral[cod]||0,
               minFixo:!!minConfig,diasAtivos:diasAtivos[cod]||0});
   });
 
@@ -3142,7 +3154,7 @@ function renderReab(){
 
   // Cabeçalho fixo e limpo
   document.getElementById('reab-thead').innerHTML=
-    '<th>Nível</th><th>Código</th><th>Produto</th><th>Disponível</th><th>Mínimo</th><th>Sugestão</th><th>Cobertura</th><th>Saídas 3m</th><th title="Regularidade das transferências nos últimos 3m">Frequência</th>';
+    '<th>Nível</th><th>Código</th><th>Produto</th><th>Disponível</th><th>Mínimo</th><th>Sugestão</th><th>Cobertura</th><th title="Total de saídas (lojas + uso interno, todo o período)">Total saídas</th><th title="Regularidade das transferências nos últimos 3m">Frequência</th>';
 
   document.getElementById('r-crit').textContent=todos.filter(r=>r.crit==='CRÍTICO').length;
   document.getElementById('r-alto').textContent=todos.filter(r=>r.crit==='ALTO').length;
@@ -3169,7 +3181,7 @@ function renderReab(){
       <td><span class="qty">${r.minimo.toLocaleString('pt-BR')}</span></td>
       <td><span class="qty" style="color:${r.sug>0?'var(--danger)':'var(--text3)'};font-weight:${r.sug>0?700:400}">${r.sug>0?'+ '+r.sug.toLocaleString('pt-BR'):'—'}</span></td>
       <td><span style="font-family:var(--mono);font-size:12px;color:${r.cob<=7?'var(--danger)':r.cob<=15?'var(--accent3)':r.cob<=30?'var(--yellow)':'var(--accent2)'}">${cob}</span></td>
-      <td><span class="qty link-saidas" style="color:var(--accent);cursor:pointer;text-decoration:underline dotted" title="Ver destinos das saídas" data-cod="${r.cod}" data-nome="${r.nome.replace(/"/g,'&quot;')}" data-tot="${r.tot}" onclick="(function(el){abrirSaidasDetalhe(el.dataset.cod,el.dataset.nome,0);})(this)">${r.tot.toLocaleString('pt-BR')}</span></td>
+      <td><span class="qty link-saidas" style="color:var(--accent);cursor:pointer;text-decoration:underline dotted" title="Ver destinos das saídas (lojas + uso interno, todo o período)" data-cod="${r.cod}" data-nome="${r.nome.replace(/"/g,'&quot;')}" data-tot="${r.totGeral}" onclick="(function(el){abrirSaidasDetalhe(el.dataset.cod,el.dataset.nome,0);})(this)">${r.totGeral.toLocaleString('pt-BR')}</span></td>
 
       <td>${freqBadge(r.diasAtivos)}</td>
     </tr>`;
