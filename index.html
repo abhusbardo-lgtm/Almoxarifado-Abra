@@ -1462,12 +1462,10 @@ function salvar() {
   const novas = {}, novasInt = {};
   Object.entries(STATE.transf).forEach(([k,v])=>{ if(!HIST_LOJAS[k]) novas[k]=v; });
   Object.entries(STATE.interno).forEach(([k,v])=>{ if(!HIST_INTERNO[k]) novasInt[k]=v; });
-  // Supabase: salvar assincronamente (não bloqueia UI)
+  // Supabase: fonte de verdade para transf e interno (sem localStorage)
   sbSalvarRegistros('almo_transf',  Object.values(novas));
   sbSalvarRegistros('almo_interno', Object.values(novasInt));
-  // localStorage apenas como cache local (pode falhar sem problema)
-  try { LS.set('transf_v3', novas); } catch(e) {}
-  try { LS.set('interno_v3', novasInt); } catch(e) {};
+  // NÃO salva transf_v3/interno_v3 no localStorage — Supabase é o storage agora
   LS.set('imp_v3', STATE.importacoes);
   LS.set('setores_v1', STATE.setores||[]);
   if(Object.keys(STATE.estoque_rj||{}).length) LS.set('estoque_rj_v1', STATE.estoque_rj);
@@ -5817,6 +5815,8 @@ function atualizarKpiUltimaImportacao(){
 }
 
 // ══ INIT ═════════════════════════════════════════════════════════════
+// Liberar localStorage: transf e interno agora vivem no Supabase
+LS.del('transf_v3'); LS.del('interno_v3');
 // Carregar pedidos do localStorage
 STATE.pedidos = Object.assign({}, LS.get('pedidos_v1')||{});
 restaurarNavGrupos();
