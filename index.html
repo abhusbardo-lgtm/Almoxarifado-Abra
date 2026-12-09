@@ -5779,13 +5779,21 @@ function limparTodasTransferencias(){
 
 // ══ CACHE DE TRANSFERÊNCIAS ════════════════════════════════════════════
 function transfLojas(){
-  if(!_cacheTransf) _cacheTransf=Object.values(STATE.transf);
+  if(!_cacheTransf){
+    // Merge HIST_LOJAS (base embutida) + STATE.transf (novos + Supabase), deduplicando por chave
+    const merged = Object.assign({}, HIST_LOJAS, STATE.transf);
+    _cacheTransf = Object.values(merged);
+  }
   if(cdAtual==='') return _cacheTransf;
   return _cacheTransf.filter(r=>LOJAS_CD[cdAtual]?.has(r.ls));
 }
 
 function transfInterno(){
-  if(!_cacheInterno) _cacheInterno=Object.values(STATE.interno);
+  if(!_cacheInterno){
+    // Merge HIST_INTERNO (base embutida) + STATE.interno (novos + Supabase), deduplicando por chave
+    const merged = Object.assign({}, HIST_INTERNO, STATE.interno);
+    _cacheInterno = Object.values(merged);
+  }
   return _cacheInterno;
 }
 
