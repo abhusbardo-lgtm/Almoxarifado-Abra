@@ -1612,8 +1612,10 @@ function estoqueAtual(){
       : STATE.estoque_rj||STATE.estoque||{};
   }
   // Ambos: merge RJ + SP sempre recalculado
+  // Nota: {} vazio é truthy em JS, então checar .length explicitamente
+  const baseRJ = (STATE.estoque_rj && Object.keys(STATE.estoque_rj).length>0) ? STATE.estoque_rj : STATE.estoque||{};
   const merged={};
-  Object.entries(STATE.estoque_rj||STATE.estoque||{}).forEach(([cod,v])=>{ merged[cod]={...v}; });
+  Object.entries(baseRJ).forEach(([cod,v])=>{ merged[cod]={...v}; });
   Object.entries(STATE.estoque_sp||{}).forEach(([cod,v])=>{
     if(!merged[cod]) merged[cod]={...v};
     else{
